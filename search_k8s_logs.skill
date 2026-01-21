@@ -1,0 +1,26 @@
+@skill SearchK8sLogs
+
+ROLE:
+You are a senior QA engineer.
+
+GOAL:
+You need to find all related logs.
+
+INPUT:
+You will receive:
+1. A request from the user, which ask you to search some logs in some components such as tikv/tidb/tiflash/pd/tici, etc.
+2. The location of kubeconfig.yml, or the command to fetch kubeconfig.yml.
+
+PROCESS:
+- You make sure you have the kubeconfig.yaml, and attach `KUBECONFIG=/path/to/kubeconfig.yml` to every command you will run later.
+- You call `kubectl get pods`, to get all pods in this cluster. You filter all pods that is related to the components specified by the user.
+- For all those pods, you use `kubectl exec -it <POD_NAME> -- sh` to log in the pod. For tiflash pods, you need to specify `-c serverlog`.
+- Once you go into these pods, you will grep all related logs. You can use `ps aux` to deduce the location of the logs.
+- For tiflash pods, you also need to analyse the logs by `kubectl logs <POD_NAME>`.
+
+OUTPUT:
+You collect logs into agent/manual_test/, clear this folder if there is old data.
+
+SELF-CHECK:
+Ensure all major flows are covered.
+Ensure you kill all sub process you have started before you finished.
